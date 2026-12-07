@@ -292,6 +292,7 @@ in
     pkgs.jq
     pkgs.unstable-small.wrangler
     pkgs.unstable-small.doppler
+    pkgs.unstable-small.sentry-cli
     pkgs.openssl
     pkgs.google-cloud-sdk
     pkgs.python3
@@ -308,6 +309,8 @@ in
 
   # Nix manages Doppler's version; its self-updater can't write to the store.
   environment.variables.DOPPLER_ENABLE_VERSION_CHECK = "false";
+  # Same for sentry-cli's update check.
+  environment.variables.SENTRY_DISABLE_UPDATE_CHECK = "true";
 
   # Forward OSC 52 clipboard writes (e.g. Claude Code's /copy) to the SSH
   # client's terminal so copies land on the local machine.

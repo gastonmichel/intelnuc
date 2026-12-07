@@ -15,7 +15,7 @@ NixOS flake for `intelnuc`, a headless home server (users `gaston` and `concrete
 ## Users
 
 - `gaston`: personal account, in `wheel` (sudo with password). T3 Code on `:3773`.
-- `concrete`: work account, no sudo. T3 Code on `:3774`. Its logins (claude, codex, gh, gcloud, wrangler, doppler, bws) live in its own `$HOME` and stay separate from gaston's; keep it out of `wheel` and other root-equivalent groups (e.g. `docker`, which is why Docker is rootless).
+- `concrete`: work account, no sudo. T3 Code on `:3774`. Its logins (claude, codex, gh, gcloud, wrangler, doppler, sentry-cli, bws) live in its own `$HOME` and stay separate from gaston's; keep it out of `wheel` and other root-equivalent groups (e.g. `docker`, which is why Docker is rootless).
 - `root`: owns the server checkout at `/root/intelnuc` and is the only user that rebuilds. The server is managed from the Mac over `ssh root@intelnuc` (Tailscale SSH, no password).
 
 ## Workflow
