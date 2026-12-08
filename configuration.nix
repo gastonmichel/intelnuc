@@ -128,6 +128,12 @@ let
     ];
   };
 
+  # Lets native builds (Rust's openssl-sys, ...) find system libraries through
+  # pkg-config. Set for shells and for the T3 Code servers' agents.
+  buildEnv = {
+    PKG_CONFIG_PATH = "${pkgs.openssl.dev}/lib/pkgconfig";
+  };
+
   # One T3 Code server per user, so agents run with that user's logins.
   t3codeService = user: port: {
     description = "T3 Code server (${user})";
@@ -144,7 +150,7 @@ let
       "/etc/profiles/per-user/${user}"
       "/run/current-system/sw"
     ];
-    environment = {
+    environment = buildEnv // {
       HOME = "/home/${user}";
       # The user's rootless Docker daemon, kept running by linger.
       XDG_RUNTIME_DIR = "/run/user/${toString config.users.users.${user}.uid}";
@@ -302,6 +308,10 @@ in
     # theirs with rust-toolchain.toml. gcc is the linker cargo needs.
     pkgs.rustup
     pkgs.gcc
+    # Native dependencies of common crates (openssl-sys, prost-build).
+    pkgs.pkg-config
+    pkgs.openssl.dev
+    pkgs.protobuf
     pkgs.terraform
     bws
     xdgOpen
@@ -311,6 +321,7 @@ in
   environment.variables.DOPPLER_ENABLE_VERSION_CHECK = "false";
   # Same for sentry-cli's update check.
   environment.variables.SENTRY_DISABLE_UPDATE_CHECK = "true";
+  environment.variables.PKG_CONFIG_PATH = buildEnv.PKG_CONFIG_PATH;
 
   # Forward OSC 52 clipboard writes (e.g. Claude Code's /copy) to the SSH
   # client's terminal so copies land on the local machine.
