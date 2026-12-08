@@ -59,11 +59,11 @@
     "tstack": {
       "flake": false,
       "locked": {
-        "lastModified": 1796751449,
-        "narHash": "sha256-edv4tKHekyvcTdjajG9ZrZCenMQ5MfkgAQJUJORlAFs=",
+        "lastModified": 1796751639,
+        "narHash": "sha256-dnJbLCUZKKTEqXOTohBFV6PF8BtBrZpcF/u3VpeURts=",
         "owner": "gastonmichel",
         "repo": "tstack",
-        "rev": "2def50dacfcab435a4dc8d785c2257d5a79bf75b",
+        "rev": "a89ea475a8912c7547fd61adc548f6396a7ef021",
         "type": "github"
       },
       "original": {

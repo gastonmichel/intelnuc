@@ -156,6 +156,21 @@ let
         ".codex/skills"
       ];
 
+  # Global agent instructions for concrete (Claude Code and Codex), managed here.
+  workAgentInstructions = pkgs.writeText "concrete-agent-instructions.md" ''
+    # Council
+
+    The council has three members, all at high reasoning effort:
+
+    - Claude Opus (latest)
+    - GPT Sol (latest)
+    - Gemini Neon, through Cursor
+
+    In T3 Code, use the Cursor provider for Gemini Neon. Elsewhere, run it with
+    the Cursor CLI in read-only mode: `cursor-agent --print --mode ask --model <id>`,
+    taking the Gemini Neon id from `cursor-agent --list-models`.
+  '';
+
   t3codeService = user: port: {
     description = "T3 Code server (${user})";
     after = [
@@ -287,10 +302,19 @@ in
     uid = 1001;
     description = "Concrete (work)";
     linger = true;
+    # Cursor Agent CLI (`cursor-agent`), for this account only.
+    packages = [ pkgs.unstable-small.cursor-cli ];
   };
 
   # Agent skills from tstack (see flake.nix), for both users.
-  systemd.tmpfiles.rules = tstackSkillLinks user ++ tstackSkillLinks workUser;
+  systemd.tmpfiles.rules =
+    tstackSkillLinks user
+    ++ tstackSkillLinks workUser
+    ++ [
+      # concrete's council adds Gemini Neon (see workAgentInstructions).
+      "L+ /home/${workUser}/.claude/CLAUDE.md - - - - ${workAgentInstructions}"
+      "L+ /home/${workUser}/.codex/AGENTS.md - - - - ${workAgentInstructions}"
+    ];
 
   # Rootless Docker per user: the docker group would be root-equivalent and
   # break the isolation between users.
