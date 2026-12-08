@@ -2,7 +2,7 @@
 
 NixOS flake for `intelnuc`, a headless home server (users `gaston` and `concrete`) that runs Claude Code, Codex, gh, git and T3 Code, reached only over Tailscale SSH.
 
-- `flake.nix`: inputs (`nixos-26.05` for the base system, `nixos-unstable` exposed as `pkgs.unstable`, `nixos-unstable-small` as `pkgs.unstable-small`)
+- `flake.nix`: inputs (`nixos-26.05` for the base system, `nixos-unstable` exposed as `pkgs.unstable`, `nixos-unstable-small` as `pkgs.unstable-small`), plus `tstack` (agent skills from the `gastonmichel/tstack` fork, linked into both users' `~/.claude/skills` and `~/.codex/skills`)
 - `configuration.nix`: the whole system config
 - `hardware-configuration.nix`: generated on the NUC by `nixos-generate-config`; don't hand-edit
 

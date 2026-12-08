@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  tstack,
   ...
 }:
 
@@ -135,6 +136,26 @@ let
   };
 
   # One T3 Code server per user, so agents run with that user's logins.
+  # Links every tstack skill into a user's Claude Code and Codex skill folders,
+  # next to the skills they install themselves.
+  tstackSkills = builtins.attrNames (
+    lib.filterAttrs (_: type: type == "directory") (builtins.readDir "${tstack}/skills")
+  );
+  tstackSkillLinks =
+    name:
+    let
+      account = config.users.users.${name};
+    in
+    lib.concatMap
+      (dir: [
+        "d ${account.home}/${dir} 0755 ${name} ${account.group} -"
+      ]
+      ++ map (skill: "L+ ${account.home}/${dir}/${skill} - - - - ${tstack}/skills/${skill}") tstackSkills)
+      [
+        ".claude/skills"
+        ".codex/skills"
+      ];
+
   t3codeService = user: port: {
     description = "T3 Code server (${user})";
     after = [
@@ -267,6 +288,9 @@ in
     description = "Concrete (work)";
     linger = true;
   };
+
+  # Agent skills from tstack (see flake.nix), for both users.
+  systemd.tmpfiles.rules = tstackSkillLinks user ++ tstackSkillLinks workUser;
 
   # Rootless Docker per user: the docker group would be root-equivalent and
   # break the isolation between users.
