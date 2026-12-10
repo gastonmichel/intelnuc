@@ -15,6 +15,9 @@ let
   repoDir = "/root/intelnuc";
   t3codePort = 3773;
   workT3codePort = 3774;
+  # Tailscale Serve HTTPS ports in front of them, for phones and app.t3.codes.
+  t3codeServePort = 443;
+  workT3codeServePort = 8443;
 
   # Agent tooling (Claude Code, Codex, T3 Code) comes from nixos-unstable-small,
   # which picks up upstream releases days before nixos-unstable.
@@ -419,10 +422,33 @@ in
 
   # ---------------------------------------------------------------------------
   # T3 Code servers, reachable over the tailnet at http://intelnuc:3773 (gaston)
-  # and http://intelnuc:3774 (concrete). Pair a device with `t3 pair` as that user.
+  # and http://intelnuc:3774 (concrete). Pair a phone over HTTPS below.
   # ---------------------------------------------------------------------------
   systemd.services.t3code = t3codeService user t3codePort;
   systemd.services.t3code-concrete = t3codeService workUser workT3codePort;
+
+  # Tailnet-only HTTPS in front of both servers (https://intelnuc.<tailnet>.ts.net
+  # for gaston, :8443 for concrete). Root sets it up so concrete needs no Tailscale
+  # rights: `t3 pair --tailscale` (concrete: `--tailscale-serve-port 8443`) finds
+  # the existing mapping and only prints the pairing QR.
+  systemd.services.tailscale-serve-t3code = {
+    description = "Publish the T3 Code servers over Tailscale Serve HTTPS";
+    after = [ "tailscaled.service" ];
+    wants = [ "tailscaled.service" ];
+    wantedBy = [ "multi-user.target" ];
+    path = [ config.services.tailscale.package ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      TimeoutStartSec = "2min";
+    };
+    script = ''
+      # Serve needs tailscaled to be up and logged in.
+      until tailscale status --peers=false >/dev/null 2>&1; do sleep 1; done
+      tailscale serve --bg --https=${toString t3codeServePort} http://127.0.0.1:${toString t3codePort}
+      tailscale serve --bg --https=${toString workT3codeServePort} http://127.0.0.1:${toString workT3codePort}
+    '';
+  };
 
   # ---------------------------------------------------------------------------
   # Daily updates: bump flake.lock, push it, rebuild, reboot if the kernel changed.

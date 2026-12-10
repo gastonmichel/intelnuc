@@ -14,8 +14,8 @@ NixOS flake for `intelnuc`, a headless home server (users `gaston` and `concrete
 
 ## Users
 
-- `gaston`: personal account, in `wheel` (sudo with password). T3 Code on `:3773`.
-- `concrete`: work account, no sudo. T3 Code on `:3774`. Its logins (claude, codex, cursor-agent, gh, gcloud, wrangler, doppler, sentry-cli, bws) live in its own `$HOME` and stay separate from gaston's; keep it out of `wheel` and other root-equivalent groups (e.g. `docker`, which is why Docker is rootless). Its `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` are managed by `workAgentInstructions` in `configuration.nix` (council adds Gemini Neon via Cursor); edit them there.
+- `gaston`: personal account, in `wheel` (sudo with password). T3 Code on `:3773`, and over Tailscale Serve HTTPS on `:443` for phones (pair with `t3 pair --tailscale`).
+- `concrete`: work account, no sudo. T3 Code on `:3774`, and over Tailscale Serve HTTPS on `:8443` (pair with `t3 pair --tailscale --tailscale-serve-port 8443`; root owns the mapping, so concrete needs no Tailscale rights). Its logins (claude, codex, cursor-agent, gh, gcloud, wrangler, doppler, sentry-cli, bws) live in its own `$HOME` and stay separate from gaston's; keep it out of `wheel` and other root-equivalent groups (e.g. `docker`, which is why Docker is rootless). Its `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` are managed by `workAgentInstructions` in `configuration.nix` (council adds Gemini Neon via Cursor); edit them there.
 - `root`: owns the server checkout at `/root/intelnuc` and is the only user that rebuilds. The server is managed from the Mac over `ssh root@intelnuc` (Tailscale SSH, no password).
 
 ## Workflow
