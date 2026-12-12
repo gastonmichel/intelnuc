@@ -166,7 +166,7 @@ let
     The council has three members, all at high reasoning effort:
 
     - Claude Opus (latest)
-    - GPT Sol (latest)
+    - GPT Astra (latest), through Codex (currently `gpt-6.2-astra`)
     - Gemini Neon, through Cursor
 
     In T3 Code, use the Cursor provider for Gemini Neon. Elsewhere, run it with
