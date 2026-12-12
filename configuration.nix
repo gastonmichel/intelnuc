@@ -21,11 +21,53 @@ let
 
   # Agent tooling (Claude Code, Codex, T3 Code) comes from nixos-unstable-small,
   # which picks up upstream releases days before nixos-unstable.
-  t3code = t3codePkgs.t3code.override {
+  t3code = t3codeBase.override {
     enableClaude = true;
-    inherit codex;
-    inherit (pkgs.unstable-small) claude-code;
-    t3code-unwrapped = t3codeUnwrapped;
+    inherit codex claude-code;
+  };
+
+  # T3 Code newer than nixpkgs ships. Its releases need packaging changes a version
+  # pin can't express, so pkgs/t3code is NixOS/nixpkgs#589125 bumped to a newer
+  # release. Used only while nixpkgs is older, so it retires itself; delete
+  # pkgs/t3code once nixpkgs catches up.
+  t3codeVendored = pkgs.unstable-small.callPackage ./pkgs/t3code/package.nix { };
+  t3codeBase =
+    if lib.versionOlder t3codePkgs.t3code.version t3codeVendored.version then
+      t3codeVendored
+    else
+      t3codePkgs.t3code.override { t3code-unwrapped = t3codeUnwrapped; };
+
+  # Claude Code newer than nixpkgs ships, from Anthropic's release manifest
+  # (https://downloads.claude.ai/claude-code-releases/<version>/manifest.zst.json).
+  # Only applies while nixpkgs is older, so the pin retires itself.
+  claudeCodePin = {
+    version = "2.1.346";
+    linuxX64Checksum = "1f7663578db0a763a9cc295f4176fdcf9c680c019345f4925a77e35f43a3553e";
+  };
+  claude-code =
+    let
+      upstream = pkgs.unstable-small.claude-code;
+    in
+    if lib.versionOlder upstream.version claudeCodePin.version then
+      upstream.override {
+        manifest = {
+          inherit (claudeCodePin) version;
+          platforms.linux-x64 = {
+            binary = "claude.zst";
+            checksum = claudeCodePin.linuxX64Checksum;
+          };
+        };
+      }
+    else
+      upstream;
+
+  # Codex newer than nixpkgs ships (hashes from NixOS/nixpkgs#601122). Only applies
+  # while nixpkgs is older, so the pin retires itself.
+  codexPin = {
+    version = "0.177.3";
+    buildCommit = "58a34cdec07973026e933ce8ee6d436df11d22b9";
+    srcHash = "sha256-+F6+o65JDjYEDPFZ0GNbDdnQuarpK1mVULhpjVS+3P0=";
+    cargoHash = "sha256-VhI0Y14sF+WoMW8TF6tJe1/Km1qcJ0P582tU1Z3zsqs=";
   };
 
   # unstable-small often ships a T3 Code whose Electron Hydra hasn't built yet,
@@ -46,9 +88,17 @@ let
   codex =
     let
       upstream = pkgs.unstable-small.codex;
+      pinned =
+        if lib.versionOlder upstream.version codexPin.version then
+          upstream.overrideAttrs (old: {
+            inherit (codexPin) version buildCommit cargoHash;
+            src = old.src.override { hash = codexPin.srcHash; };
+          })
+        else
+          upstream;
     in
     if lib.any (p: lib.getName p == "aws-lc") upstream.buildInputs then
-      upstream
+      pinned
     else
       pkgs.unstable.codex;
 
@@ -332,7 +382,7 @@ in
   nixpkgs.config.allowUnfree = true;
 
   environment.systemPackages = [
-    pkgs.unstable-small.claude-code
+    claude-code
     codex
     t3code
     pkgs.gh

@@ -5,10 +5,11 @@ NixOS flake for `intelnuc`, a headless home server (users `gaston` and `concrete
 - `flake.nix`: inputs (`nixos-26.05` for the base system, `nixos-unstable` exposed as `pkgs.unstable`, `nixos-unstable-small` as `pkgs.unstable-small`), plus `tstack` (agent skills from the `gastonmichel/tstack` fork, linked into both users' `~/.claude/skills` and `~/.codex/skills`)
 - `configuration.nix`: the whole system config
 - `hardware-configuration.nix`: generated on the NUC by `nixos-generate-config`; don't hand-edit
+- `pkgs/t3code/`: T3 Code packaging from an open nixpkgs PR, bumped to a newer release; used only while nixpkgs ships an older T3 Code. Delete it once nixpkgs catches up
 
 ## Conventions
 
-- Agent tooling (claude-code, codex, t3code) comes from `pkgs.unstable-small`; everything else from stable.
+- Agent tooling (claude-code, codex, t3code) comes from `pkgs.unstable-small`; everything else from stable. When upstream is ahead of nixpkgs, `configuration.nix` pins newer versions (`claudeCodePin`, `codexPin`, `pkgs/t3code`); each applies only while nixpkgs is older, so it retires itself.
 - Nothing is exposed on the LAN. New services bind to `0.0.0.0` and rely on `tailscale0` being a trusted firewall interface.
 - The server rebuilds itself daily from its checkout at `/root/intelnuc`, after `flake-update.service` commits and pushes `flake.lock`. Anything merged to `main` goes live at the next 04:00 run.
 
