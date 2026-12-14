@@ -355,8 +355,11 @@ in
     uid = 1001;
     description = "Concrete (work)";
     linger = true;
-    # Cursor Agent CLI (`cursor-agent`), for this account only.
-    packages = [ pkgs.unstable-small.cursor-cli ];
+    # Cursor Agent CLI (`cursor-agent`) and uv, for this account only.
+    packages = [
+      pkgs.unstable-small.cursor-cli
+      pkgs.uv
+    ];
   };
 
   # Agent skills from tstack (see flake.nix), for both users.
