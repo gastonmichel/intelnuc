@@ -512,6 +512,10 @@ in
       "flakes"
     ];
     auto-optimise-store = true;
+    # Safety net between weekly GCs (bytes): when a build or store copy leaves
+    # less than 500 GB free, delete unused paths until 1 TB is free.
+    min-free = 500 * 1000 * 1000 * 1000;
+    max-free = 1000 * 1000 * 1000 * 1000;
   };
 
   nix.gc = {
